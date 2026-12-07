@@ -1,0 +1,25 @@
+{
+  "name": "@daw/brain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The DAW brain: WebSocket gateway, command router with undo groups, engine adapters (mock / http) and the AI agent",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../.env src/index.ts",
+    "start": "tsx --env-file-if-exists=../.env src/index.ts",
+    "cli": "tsx --env-file-if-exists=../.env scripts/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "chat": "tsx --env-file-if-exists=../.env scripts/chat.ts"
+  },
+  "dependencies": {
+    "@daw/contracts": "*",
+    "@daw/eval": "*",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

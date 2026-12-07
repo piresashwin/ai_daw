@@ -1,0 +1,27 @@
+{
+  "name": "@daw/eval",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Milestone 0 / P0: checks whether a model can drive the DAW through its command catalog. Also provides the mock DAW used by the brain.",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    "./daw": {
+      "types": "./daw.d.mts",
+      "default": "./daw.mjs"
+    },
+    "./catalog": "./catalog.mjs",
+    "./scenarios": "./scenarios.mjs",
+    "./prompt": {
+      "types": "./prompt.d.mts",
+      "default": "./prompt.mjs"
+    }
+  },
+  "scripts": {
+    "eval": "node run.mjs",
+    "eval:short": "node run.mjs --only S",
+    "eval:scenarios": "node run.mjs --only C"
+  }
+}

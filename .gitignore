@@ -1,0 +1,32 @@
+# dependencies and builds
+node_modules/
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# C++ audio host
+audio-host/build/
+audio-host/bin/
+audio-host/external/tracktion_engine/   # cloned by setup.cmd (pinned commit)
+
+# Tauri / Angular (P4)
+app/src-tauri/target/
+app/.angular/
+
+# local settings and secrets
+.env
+.env.*
+!.env.example
+
+# eval results and scratch songs
+eval/results/
+*.tracktionedit~
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+logs/

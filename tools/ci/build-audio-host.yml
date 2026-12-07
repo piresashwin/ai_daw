@@ -1,0 +1,61 @@
+# Builds the C++ audio host on GitHub's Windows machines and publishes it as a release,
+# so nobody needs Visual Studio or CMake locally. get-binary.cmd downloads it.
+name: build-audio-host
+
+on:
+  push:
+    branches: [main]
+    paths: ['audio-host/**', '.github/workflows/build-audio-host.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TE_COMMIT: a0d03c5d7f2c6c24c7c25f6e8ead39e7cccf2d99   # same pin as setup.cmd
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Tracktion Engine and JUCE (pinned)
+        shell: bash
+        run: |
+          git clone https://github.com/Tracktion/tracktion_engine.git audio-host/external/tracktion_engine
+          git -C audio-host/external/tracktion_engine checkout "$TE_COMMIT"
+          git -C audio-host/external/tracktion_engine submodule update --init --recursive
+
+      - name: Configure
+        run: cmake -S audio-host -B audio-host/build -A x64
+
+      - name: Build (Release)
+        run: cmake --build audio-host/build --config Release --parallel
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem audio-host/build -Recurse -Include audio-host.exe,audio_host.exe | Select-Object -First 1
+          if (-not $exe) { throw "audio-host.exe not found" }
+          New-Item -ItemType Directory dist -Force | Out-Null
+          Copy-Item $exe.FullName dist/audio-host.exe
+          Compress-Archive dist/audio-host.exe audio-host-windows-x64.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-host-windows-x64
+          path: audio-host-windows-x64.zip
+
+      - name: Publish as release "audio-host-latest"
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete audio-host-latest --yes --cleanup-tag || true
+          gh release create audio-host-latest audio-host-windows-x64.zip \
+            --title "audio-host (latest Windows build)" \
+            --notes "Built from ${GITHUB_SHA::7}. Download with get-binary.cmd." \
+            --prerelease --target "$GITHUB_SHA"

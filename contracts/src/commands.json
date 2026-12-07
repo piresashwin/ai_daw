@@ -1,0 +1,845 @@
+{
+  "version": 1,
+  "commands": [
+    {
+      "name": "getSession",
+      "description": "Get a summary of the session: tempo, key, time signature, markers, tracks with instruments/effects, clips (id, start, length, note count). Call this first when you need ids.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "getNotes",
+      "description": "Get the MIDI notes of a clip.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "clipId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clipId"
+        ]
+      }
+    },
+    {
+      "name": "listPlugins",
+      "description": "List plugins available on this computer (instruments and effects) with role tags and preset names.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "instrument",
+              "effect"
+            ]
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "listPluginParams",
+      "description": "List the main parameters of a loaded plugin instance with current values (0..1).",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "instanceId"
+        ]
+      }
+    },
+    {
+      "name": "getSpectrum",
+      "description": "Analyze the mix: energy per frequency band for each track.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "getLoudness",
+      "description": "Measure master peak (dBFS) and loudness per track.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "getHistory",
+      "description": "List recent undo groups (id, label, who made it: user or ai, time).",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "proposeSongPlans",
+      "description": "Show one or more Song Plan cards for the user to choose from. Does not change the session.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string",
+                  "description": "e.g. \"D minor\""
+                },
+                "bpm": {
+                  "type": "number",
+                  "minimum": 20,
+                  "maximum": 300
+                },
+                "style": {
+                  "type": "string"
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "bars": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "chords": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "bars"
+                    ]
+                  }
+                },
+                "instruments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "pluginId": {
+                        "type": "string"
+                      },
+                      "preset": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "role"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "title",
+                "key",
+                "bpm",
+                "style"
+              ]
+            }
+          }
+        },
+        "required": [
+          "plans"
+        ]
+      }
+    },
+    {
+      "name": "proposeChanges",
+      "description": "Show a proposal card listing changes for the user to Apply or Cancel. Use this BEFORE deleting tracks, removing user material, or for mix/EQ fixes the user only asked about.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "description"
+              ]
+            }
+          }
+        },
+        "required": [
+          "summary",
+          "changes"
+        ]
+      }
+    },
+    {
+      "name": "setTempo",
+      "description": "Set the song tempo.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "bpm": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 300
+          }
+        },
+        "required": [
+          "bpm"
+        ]
+      }
+    },
+    {
+      "name": "setTimeSignature",
+      "description": "Set the time signature.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "numerator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "denominator": {
+            "type": "integer",
+            "enum": [
+              2,
+              4,
+              8,
+              16
+            ]
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ]
+      }
+    },
+    {
+      "name": "setKey",
+      "description": "Set the song key.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "enum": [
+              "C",
+              "C#",
+              "Db",
+              "D",
+              "D#",
+              "Eb",
+              "E",
+              "F",
+              "F#",
+              "Gb",
+              "G",
+              "G#",
+              "Ab",
+              "A",
+              "A#",
+              "Bb",
+              "B"
+            ]
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "dorian",
+              "mixolydian",
+              "phrygian",
+              "lydian",
+              "harmonic minor"
+            ]
+          }
+        },
+        "required": [
+          "root",
+          "scale"
+        ]
+      }
+    },
+    {
+      "name": "setMarkers",
+      "description": "Replace the song sections shown on the timeline.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "startBar": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "bars": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "name",
+                "startBar",
+                "bars"
+              ]
+            }
+          }
+        },
+        "required": [
+          "sections"
+        ]
+      }
+    },
+    {
+      "name": "addTrack",
+      "description": "Add a track. Returns trackId.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "midi",
+              "audio",
+              "bus"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "removeTrack",
+      "description": "Delete a track and everything on it. Ask with proposeChanges first.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId"
+        ]
+      }
+    },
+    {
+      "name": "setTrackProps",
+      "description": "Change a track (or \"master\"): volume in dB, pan -1 (left) to 1 (right), mute, solo, name.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string"
+          },
+          "volumeDb": {
+            "type": "number",
+            "minimum": -60,
+            "maximum": 12
+          },
+          "pan": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "mute": {
+            "type": "boolean"
+          },
+          "solo": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId"
+        ]
+      }
+    },
+    {
+      "name": "loadInstrument",
+      "description": "Load (or replace) the instrument plugin on a MIDI track. Returns instanceId.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string"
+          },
+          "pluginId": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId",
+          "pluginId"
+        ]
+      }
+    },
+    {
+      "name": "addEffect",
+      "description": "Add an effect plugin to a track or \"master\". Returns instanceId.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string"
+          },
+          "pluginId": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId",
+          "pluginId"
+        ]
+      }
+    },
+    {
+      "name": "loadPreset",
+      "description": "Load a preset on a plugin instance.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "instanceId",
+          "preset"
+        ]
+      }
+    },
+    {
+      "name": "setPluginParam",
+      "description": "Set a plugin parameter (normalized 0..1).",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "type": "string"
+          },
+          "param": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "instanceId",
+          "param",
+          "value"
+        ]
+      }
+    },
+    {
+      "name": "setAutomation",
+      "description": "Write automation points for a plugin parameter (beats are absolute song positions, value 0..1).",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "type": "string"
+          },
+          "param": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "properties": {
+                "beat": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "beat",
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "instanceId",
+          "param",
+          "points"
+        ]
+      }
+    },
+    {
+      "name": "addMidiClip",
+      "description": "Add an empty MIDI clip. startBeat is the absolute song position in beats (bar 1 = beat 0; in 4/4 bar N starts at beat (N-1)*4). Returns clipId.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "trackId": {
+            "type": "string"
+          },
+          "startBeat": {
+            "type": "number",
+            "minimum": 0
+          },
+          "lengthBeats": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId",
+          "startBeat",
+          "lengthBeats"
+        ]
+      }
+    },
+    {
+      "name": "writeNotes",
+      "description": "Write MIDI notes into a clip. replace=true replaces all existing notes; false adds to them.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "clipId": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "pitch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 127,
+                  "description": "MIDI note number (60 = C4). Drums use General MIDI: 36 kick, 38 snare, 42 closed hat, 46 open hat, 49 crash, 45 low tom, 47 mid tom, 50 high tom."
+                },
+                "start": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Start in beats, relative to the clip start (quarter note = 1 beat)."
+                },
+                "length": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Length in beats."
+                },
+                "velocity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 127
+                }
+              },
+              "required": [
+                "pitch",
+                "start",
+                "length",
+                "velocity"
+              ]
+            }
+          },
+          "replace": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "clipId",
+          "notes",
+          "replace"
+        ]
+      }
+    },
+    {
+      "name": "deleteClip",
+      "description": "Delete a clip.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "clipId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clipId"
+        ]
+      }
+    },
+    {
+      "name": "quantize",
+      "description": "Snap note starts in a clip to a grid (beats: 0.25 = 16th, 0.5 = 8th).",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "clipId": {
+            "type": "string"
+          },
+          "grid": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "strength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "clipId",
+          "grid"
+        ]
+      }
+    },
+    {
+      "name": "humanize",
+      "description": "Add small random variation to note timing (ms) and velocity.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "clipId": {
+            "type": "string"
+          },
+          "timingMs": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "velocity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40
+          }
+        },
+        "required": [
+          "clipId",
+          "timingMs",
+          "velocity"
+        ]
+      }
+    },
+    {
+      "name": "swing",
+      "description": "Delay off-beat notes for a swing feel. amount 0..1 (0.3 = 30% swing), grid in beats (0.5 = 8ths, 0.25 = 16ths).",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "clipId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "grid": {
+            "type": "number",
+            "enum": [
+              0.25,
+              0.5
+            ]
+          }
+        },
+        "required": [
+          "clipId",
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "undo",
+      "description": "Undo the most recent undo group.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "revertGroup",
+      "description": "Revert one earlier undo group by id, keeping later changes.",
+      "mutating": true,
+      "params": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId"
+        ]
+      }
+    },
+    {
+      "name": "transport",
+      "description": "Control playback.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "play",
+              "stop",
+              "record"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "render",
+      "description": "Render audio files.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "stems": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "wav",
+              "mp3"
+            ]
+          }
+        },
+        "required": [
+          "stems"
+        ]
+      }
+    },
+    {
+      "name": "exportMidi",
+      "description": "Export MIDI files.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {
+          "perTrack": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "perTrack"
+        ]
+      }
+    },
+    {
+      "name": "exportChordSheet",
+      "description": "Export a chord chart by section.",
+      "mutating": false,
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "ai-native-daw",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI-native DAW prototypes: contracts, Node brain, C++ audio host (Tracktion Engine), Tauri + Angular app",
+  "workspaces": [
+    "contracts",
+    "brain",
+    "eval"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "brain": "npm run dev -w @daw/brain",
+    "brain:mock": "npm run dev -w @daw/brain",
+    "cli": "npm run cli -w @daw/brain",
+    "eval": "npm run eval -w @daw/eval",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "chat": "npm run chat -w @daw/brain --"
+  }
+}
