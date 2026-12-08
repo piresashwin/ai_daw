@@ -72,6 +72,7 @@ export class Agent {
           let step: AgentStep;
           try {
             args = JSON.parse(call.function?.arguments || '{}');
+            delete args._unused;
             result = await this.router.run({ id: call.id, name: tool, params: args, origin: 'ai', undoGroup });
             step = { tool, args, ok: true };
           } catch (e) {
@@ -100,7 +101,7 @@ export class Agent {
     const res = await fetch(`${this.llm.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: this.headers(),
-      body: JSON.stringify({ model: this.llm.model, messages, tools: TOOLS, tool_choice: 'auto', temperature: 0.2, max_tokens: 4096, stream: false }),
+      body: JSON.stringify({ model: this.llm.model, messages, tools: TOOLS, tool_choice: 'auto', ...(process.env.LLM_TEMPERATURE ? { temperature: Number(process.env.LLM_TEMPERATURE) } : {}), max_tokens: 4096, stream: false }),
       signal: AbortSignal.timeout(300_000),
     });
     if (!res.ok) throw new Error(`Model server error ${res.status}: ${(await res.text()).slice(0, 300)}`);

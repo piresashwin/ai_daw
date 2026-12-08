@@ -8,7 +8,8 @@ out/
 # C++ audio host
 audio-host/build/
 audio-host/bin/
-audio-host/external/tracktion_engine/   # cloned by setup.cmd (pinned commit)
+# Tracktion Engine is cloned by setup.cmd (pinned commit)
+audio-host/external/tracktion_engine/
 
 # Tauri / Angular (P4)
 app/src-tauri/target/

@@ -77,6 +77,7 @@ export function isMutating(name: string): boolean {
 export function toOpenAITools() {
   return COMMANDS.map((c) => ({
     type: 'function' as const,
-    function: { name: c.name, description: c.description, parameters: c.params },
+    // some providers (e.g. Runware) reject an empty `properties`; send a dummy optional one (the brain strips it)
+    function: { name: c.name, description: c.description, parameters: Object.keys((c.params as any)?.properties ?? {}).length ? c.params : { ...(c.params as any), type: 'object', properties: { _unused: { type: 'string', description: 'ignored; leave out' } } } },
   }));
 }

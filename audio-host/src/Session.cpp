@@ -453,6 +453,15 @@ juce::var Session::dispatch (const juce::String& name, const juce::var& p, const
         }
     }
 
+    // A failed command (or a render) can leave a stray auto-named transaction above the group; drop those first.
+    const auto undoGroupTransaction = [&] (const juce::String& id)
+    {
+        while (um.canUndo() && um.getUndoDescription() != id
+               && std::none_of (history.begin(), history.end(), [&] (const auto& h) { return h.id == um.getUndoDescription(); }))
+            um.undo();
+        um.undo();
+    };
+
     juce::var result;
 
     if (name == "getSession")          result = summary();
@@ -620,7 +629,7 @@ juce::var Session::dispatch (const juce::String& name, const juce::var& p, const
         else
         {
             const auto id = history.back().id;
-            um.undo();
+            undoGroupTransaction (id);
             history.pop_back();
             currentGroup = {};
             result = with (obj(), "undone", id);
@@ -631,7 +640,7 @@ juce::var Session::dispatch (const juce::String& name, const juce::var& p, const
         const auto id = str (p, "groupId");
         if (history.empty() || history.back().id != id)
             fail ("The prototype can only revert the most recent group (" + (history.empty() ? juce::String ("none") : history.back().id) + "). Use undo.");
-        um.undo();
+        undoGroupTransaction (id);
         history.pop_back();
         currentGroup = {};
         result = with (obj(), "reverted", id);
